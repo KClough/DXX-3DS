@@ -1860,3 +1860,56 @@ void show_escort_menu(char *msg)
 
 	reset_cockpit();
 }
+
+#ifdef __3DS__
+/*
+ * Guide-Bot commands for the 3DS bottom-screen touch panel (arch/sdl/panel3ds.c),
+ * which can't include key.h: the escort menu's 0-9 and T keys, as calls.
+ */
+void escort_command_3ds(int n)
+{
+	static const int keys[10] = { KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9 };
+
+	if (n < 0 || n > 9)
+		return;
+	if (Game_mode & GM_MULTI)
+	{
+		HUD_init_message_literal(HM_DEFAULT, "No Guide-Bot in Multiplayer!");
+		return;
+	}
+	set_escort_special_goal(keys[n]);
+}
+
+// As the escort menu's T: messages on/off, announced either way.
+void escort_toggle_messages_3ds(void)
+{
+	int quiet = !Buddy_messages_suppressed;
+
+	Buddy_messages_suppressed = 0;
+	buddy_message("Messages %s.", quiet ? "suppressed" : "enabled");
+	Buddy_messages_suppressed = quiet;
+}
+
+// The command (0-9) for the current special goal, for the panel to highlight.
+int escort_command_index_3ds(void)
+{
+	switch (Escort_special_goal)
+	{
+		case ESCORT_GOAL_ENERGY:		return 1;
+		case ESCORT_GOAL_ENERGYCEN:		return 2;
+		case ESCORT_GOAL_SHIELD:		return 3;
+		case ESCORT_GOAL_POWERUP:		return 4;
+		case ESCORT_GOAL_ROBOT:			return 5;
+		case ESCORT_GOAL_HOSTAGE:		return 6;
+		case ESCORT_GOAL_SCRAM:			return 7;
+		case ESCORT_GOAL_PLAYER_SPEW:	return 8;
+		case ESCORT_GOAL_EXIT:			return 9;
+		default:						return 0;
+	}
+}
+
+int escort_messages_suppressed_3ds(void)
+{
+	return Buddy_messages_suppressed;
+}
+#endif
