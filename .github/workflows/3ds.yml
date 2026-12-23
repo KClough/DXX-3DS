@@ -31,10 +31,8 @@ jobs:
       - name: Toolchain
         run: |
           docker pull -q "$DKP_IMAGE"
-          cid="$(docker create "$DKP_IMAGE")"
-          sudo docker cp "$cid:/opt/devkitpro" /opt/
-          docker rm "$cid" >/dev/null
-          sudo chown -R "$(id -u):$(id -g)" /opt/devkitpro
+          sudo mkdir -p /opt/devkitpro && sudo chown "$(id -u):$(id -g)" /opt/devkitpro
+          docker run --rm "$DKP_IMAGE" tar -C /opt/devkitpro -cf - devkitARM tools | tar -C /opt/devkitpro -xf -
           /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc --version | head -1 | tee /dev/stderr | grep -q "devkitARM release 55"
           sudo apt-get update -qq && sudo apt-get install -y -qq autoconf automake libtool >/dev/null
       - name: Cache libraries
