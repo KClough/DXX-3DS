@@ -1,6 +1,8 @@
 # DXX 3DS
 
-[![Build Status](https://travis-ci.org/RossMeikleham/DXX-3DS.svg?branch=master)](https://travis-ci.org/rossmeikleham/DXX-3DS)
+## Download (New 3DS, GPU rendering + stereoscopic 3D)
+
+This fork's `n3ds` branch renders Descent and Descent II on the 3DS GPU, with stereoscopic 3D on the top screen and a touch panel on the bottom screen. Builds are on the [Releases page](https://github.com/KClough/DXX-3DS/releases): `d1x-3ds.3dsx` and `d2x-3ds.3dsx`, for the Homebrew Launcher. It's a work in progress, made for the New 3DS family; the original 3DS hasn't been tested. You need your own Descent / Descent II data; each release says where the files go. GitHub Actions builds them from this branch with devkitARM r55 (`.github/workflows/3ds.yml`, `3ds/ci/`).
 
 A Nintendo 3DS port of Descent I & Descent II.  This is a fork of [DXX-Switch](https://github.com/aagallag/DXX-Switch)/[DXX-Retro](https://github.com/CDarrow/DXX-Retro), which is a fork of [DXX-Rebirth](https://github.com/dxx-rebirth/dxx-rebirth), which is a fork of the original engine source code created by Parallax Software Corporation.
 
@@ -63,6 +65,9 @@ This needs `cmake` and devkitPro's `picasso`. To build D1 with the original soft
 
 ## Stereoscopic 3D (D1)
 With the GPU renderer, D1 renders the top screen in stereoscopic 3D when the 3D slider is up. The slider sets the depth. Optional tuning: a `stereo3d.cfg` next to the game data with any of `Separation=0.25` (half the eye distance in mine units at full slider), `Convergence=14` (the distance that appears at screen depth) and `Enabled=0`.
+
+## Compile the n3ds builds (devkitARM r55)
+`3ds/ci/build-deps.sh` builds every library from pinned sources (libctru, citro3d, SDL 1.2 with the 3DS stereo patch, SDL_mixer, libmad, physfs, NovaGL) into `3ds/ci/prefix`, then `3ds/ci/build.sh out` builds `out/d1x-3ds.3dsx` and `out/d2x-3ds.3dsx`. Both need devkitARM r55 in `$DEVKITPRO` (default `/opt/devkitpro`); the workflow takes it from the `devkitpro/devkitarm:20200730` image.
 
 ## Compile DXX 3DS (3dsx + cia)
 ```

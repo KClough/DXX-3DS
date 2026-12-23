@@ -64,3 +64,11 @@ d*x-rebirth
 *.nro
 *.nso
 *.pfs0
+
+# 3DS CI build (3ds/ci)
+/out*/
+3ds/ci/prefix/
+3ds/ci/work/
+*.3dsx
+*.smdh
+*.ci-orig

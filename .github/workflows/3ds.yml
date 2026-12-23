@@ -1,0 +1,83 @@
+# Builds the Nintendo 3DS port (D1X and D2X). A push checks that it still builds; a tag
+# named 3ds-v* also publishes d1x-3ds.3dsx and d2x-3ds.3dsx as a pre-release.
+# Run by hand with "trap" for a test build that stops on null and misaligned accesses.
+name: 3DS
+
+on:
+  push:
+    branches: [n3ds]
+    tags: ["3ds-v*"]
+  pull_request:
+    branches: [n3ds]
+  workflow_dispatch:
+    inputs:
+      trap:
+        description: "Test build: -fsanitize=null,alignment, trap on error (never released)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  # devkitARM r55 (GCC 10.2), the toolchain the console-tested builds used
+  DKP_IMAGE: devkitpro/devkitarm:20200730
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: |
+          docker pull -q "$DKP_IMAGE"
+          cid="$(docker create "$DKP_IMAGE")"
+          sudo docker cp "$cid:/opt/devkitpro" /opt/
+          docker rm "$cid" >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /opt/devkitpro
+          /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc --version | head -1 | tee /dev/stderr | grep -q "devkitARM release 55"
+          sudo apt-get update -qq && sudo apt-get install -y -qq autoconf automake libtool >/dev/null
+      - name: Cache libraries
+        id: deps
+        uses: actions/cache@v6
+        with:
+          path: 3ds/ci/prefix
+          key: deps-${{ env.DKP_IMAGE }}-${{ hashFiles('3ds/ci/build-deps.sh', '3ds/ci/env.sh', '3ds/ci/3ds-toolchain.cmake', '3ds/ci/patches/**', '3ds/novagl-fan-nearclip.patch') }}
+      - name: Build libraries
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: 3ds/ci/build-deps.sh
+      - name: Build
+        env:
+          TRAP: ${{ inputs.trap && '1' || '0' }}
+        run: 3ds/ci/build.sh out
+      - name: Checksums
+        working-directory: out
+        run: sha256sum d1x-3ds.3dsx d2x-3ds.3dsx | tee SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.trap && 'dxx-3ds-trap' || 'dxx-3ds' }}
+          path: |
+            out/d1x-3ds.3dsx
+            out/d2x-3ds.3dsx
+            out/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/3ds-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dxx-3ds
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$TAG" d1x-3ds.3dsx d2x-3ds.3dsx SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --prerelease --title "Descent and Descent II for New 3DS ${TAG#3ds-}" --notes-file 3ds/RELEASE.md
