@@ -59,6 +59,13 @@ jobs:
             out/d2x-3ds.3dsx
             out/SHA256SUMS
           if-no-files-found: error
+      - name: Keep the ELFs of a trap build (to match a trap's pc to the code)
+        if: inputs.trap
+        uses: actions/upload-artifact@v7
+        with:
+          name: dxx-3ds-trap-elf
+          path: out/*.elf
+          if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/3ds-v')
