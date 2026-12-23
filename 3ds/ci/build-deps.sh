@@ -36,7 +36,8 @@ NOVAGL_REV=9cabf853fb57a1037bea55dbec81eea073b5ee6c
 
 rm -rf "$SRC" "$P"
 mkdir -p "$SRC" "$P/include" "$P/lib" "$NOVAGL_PREFIX/include" "$NOVAGL_PREFIX/lib"
-host="$(uname -m)-$( [ "$(uname)" = Darwin ] && echo apple-darwin || echo pc-linux-gnu)"
+# libmad 0.15.1b's config.sub predates arm64 Macs; any build triplet it knows will do
+host="$( [ "$(uname)" = Darwin ] && echo x86_64-apple-darwin || echo "$(uname -m)-pc-linux-gnu")"
 BUILD=(--build="$host" --host=arm-none-eabi --prefix="$P" --disable-shared --enable-static)
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
