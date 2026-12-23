@@ -14,6 +14,6 @@ Start them from the Homebrew Launcher. Only the `.3dsx` builds are published; th
 
 **Controls:** circle pad turns, C-stick slides, A / B fire primary / secondary, R / L accelerate / reverse, ZL / ZR bank, D-pad picks weapons (left/right primaries, up/down secondaries), X flare, Y bomb, SELECT opens a game menu (save, load, options, abort). The 3D slider sets the depth; turned down, the game renders once, in 2D. Optional tuning: `stereo3d.cfg` next to the game data with `Separation=0.25`, `Convergence=14` or `Enabled=0`.
 
-**Tested on a New 3DS:** Descent with stereo 3D, the automap, the end-of-level exit sequence and closing from the HOME Menu; Descent II with stereo 3D. In 3D the frame rate varies a lot with the scene (20 to 55 fps on the FPS counter). Descent II's icon touch panel (weapon icons, Guide-Bot commands) was checked in the Azahar emulator; its taps haven't been confirmed on the console.
+**Tested on a New 3DS:** Descent with stereo 3D, the automap, the end-of-level exit sequence and closing from the HOME Menu; Descent II with stereo 3D. In Descent with the 3D slider up, the FPS counter showed 20 to 55 fps depending on the scene. Descent II's icon touch panel (weapon icons, Guide-Bot commands) was checked in the Azahar emulator; its taps haven't been confirmed on the console.
 
 Source and build scripts: [KClough/DXX-3DS, branch n3ds](https://github.com/KClough/DXX-3DS/tree/n3ds).
